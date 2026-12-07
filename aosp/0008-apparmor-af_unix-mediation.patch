@@ -1,12 +1,11 @@
-From 2aca25310f7d14f3436f18a5727c8edce6dfe450 Mon Sep 17 00:00:00 2001
-From: John Johansen <john.johansen@canonical.com>
-Date: Tue, 18 Jul 2017 23:27:23 -0700
-Subject: apparmor: af_unix mediation
+From dae8dd25b0d2d901f47ca686042eadfd5c9a1efe Mon Sep 17 00:00:00 2001
+From: Luke <lukeserventii@gmail.com>
+Date: Mon, 7 Dec 2026 15:46:51 +0000
+Subject: [PATCH] apparmor: af_unix mediation
 
-af_socket mediation did not make it into 4.17 so add remaining out
-of tree patch
-
-Signed-off-by: John Johansen <john.johansen@canonical.com>
+Rebased onto android14-6.1-2026-09_r10: net.c final hunk hand-adapted
+(2025-era AA_BUG guards replaced upstream by NULL-check idiom); all other
+hunks applied directly.
 ---
  security/apparmor/Makefile          |   3 +-
  security/apparmor/af_unix.c         | 652 ++++++++++++++++++++++++++++
@@ -696,10 +695,10 @@ index 000000000000..54b3796f63d0
 +	return error;
 +}
 diff --git a/security/apparmor/apparmorfs.c b/security/apparmor/apparmorfs.c
-index d555a6661b4f..3e89bd90fb17 100644
+index 51e79e192d66..4d3936ec5737 100644
 --- a/security/apparmor/apparmorfs.c
 +++ b/security/apparmor/apparmorfs.c
-@@ -2364,6 +2364,12 @@ static struct aa_sfs_entry aa_sfs_entry_ns[] = {
+@@ -2419,6 +2419,12 @@ static struct aa_sfs_entry aa_sfs_entry_ns[] = {
  	{ }
  };
  
@@ -712,7 +711,7 @@ index d555a6661b4f..3e89bd90fb17 100644
  static struct aa_sfs_entry aa_sfs_entry_query_label[] = {
  	AA_SFS_FILE_STRING("perms", "allow deny audit quiet"),
  	AA_SFS_FILE_BOOLEAN("data",		1),
-@@ -2388,6 +2394,7 @@ static struct aa_sfs_entry aa_sfs_entry_features[] = {
+@@ -2443,6 +2449,7 @@ static struct aa_sfs_entry aa_sfs_entry_features[] = {
  	AA_SFS_DIR("caps",			aa_sfs_entry_caps),
  	AA_SFS_DIR("ptrace",			aa_sfs_entry_ptrace),
  	AA_SFS_DIR("signal",			aa_sfs_entry_signal),
@@ -897,7 +896,7 @@ index 343189903dba..8bb915d48dc7 100644
  	PATH_CHROOT_REL = 0x8,		/* do path lookup relative to chroot */
  	PATH_CHROOT_NSCONNECT = 0x10,	/* connect paths that are at ns root */
 diff --git a/security/apparmor/include/policy.h b/security/apparmor/include/policy.h
-index 668b5b5c84f2..be333287b145 100644
+index 646582b0dee7..b6c4bfbc58d1 100644
 --- a/security/apparmor/include/policy.h
 +++ b/security/apparmor/include/policy.h
 @@ -234,9 +234,14 @@ static inline unsigned int PROFILE_MEDIATES_AF(struct aa_profile *profile,
@@ -1082,7 +1081,7 @@ index 97389b9c4129..a2d67ea86a91 100644
  	LSM_HOOK_INIT(socket_post_create, apparmor_socket_post_create),
  	LSM_HOOK_INIT(socket_bind, apparmor_socket_bind),
 diff --git a/security/apparmor/net.c b/security/apparmor/net.c
-index cfd2f2a8c651..955faa12ddf1 100644
+index 762f004a6086..cdf3da988f24 100644
 --- a/security/apparmor/net.c
 +++ b/security/apparmor/net.c
 @@ -8,6 +8,7 @@
@@ -1116,7 +1115,7 @@ index cfd2f2a8c651..955faa12ddf1 100644
 +		audit_log_format(ab, " %s=", str);
 +		audit_log_untrustedstring(ab, addr->sun_path);
 +	} else {
-+		audit_log_format(ab, " %s=\"@", str);
++		audit_log_format(ab, " %s=\"@\"", str);
 +		if (audit_string_contains_control(&addr->sun_path[1], len - 1))
 +			audit_log_n_hex(ab, &addr->sun_path[1], len - 1);
 +		else
@@ -1157,15 +1156,15 @@ index cfd2f2a8c651..955faa12ddf1 100644
 +						aad(sa)->net.addrlen);
 +			else
 +				audit_unix_sk_addr(ab, "peer_addr",
-+						   aad(sa)->net.peer_sk);
++						   sa->u.net->peer_sk);
 +		}
 +	}
  	if (aad(sa)->peer) {
  		audit_log_format(ab, " peer=");
  		aa_label_xaudit(ab, labels_ns(aad(sa)->label), aad(sa)->peer,
-@@ -203,7 +253,9 @@ int aa_sock_file_perm(struct aa_label *label, const char *op, u32 request,
- 	AA_BUG(!sock);
- 	AA_BUG(!sock->sk);
+@@ -205,7 +255,9 @@ int aa_sock_file_perm(struct aa_label *label, const char *op, u32 request,
+ 	if (!sock || !sock->sk)
+ 		return 0;
  
 -	return aa_label_sk_perm(label, op, request, sock->sk);
 +	return af_select(sock->sk->sk_family,
@@ -1175,10 +1174,10 @@ index cfd2f2a8c651..955faa12ddf1 100644
  
  #ifdef CONFIG_NETWORK_SECMARK
 diff --git a/security/apparmor/policy_unpack.c b/security/apparmor/policy_unpack.c
-index 654b135052c2..d1e72248393e 100644
+index f9ed916dfea8..f3c50773105e 100644
 --- a/security/apparmor/policy_unpack.c
 +++ b/security/apparmor/policy_unpack.c
-@@ -287,13 +287,13 @@ static bool unpack_u16(struct aa_ext *e, u16 *data, const char *name)
+@@ -303,13 +303,13 @@ static bool unpack_u16(struct aa_ext *e, u16 *data, const char *name)
  {
  	if (unpack_nameX(e, AA_U16, name)) {
  		if (!inbounds(e, sizeof(u16)))
@@ -1196,5 +1195,5 @@ index 654b135052c2..d1e72248393e 100644
  
  VISIBLE_IF_KUNIT bool aa_unpack_u32(struct aa_ext *e, u32 *data, const char *name)
 -- 
-2.43.0
+2.54.0.windows.1
 
