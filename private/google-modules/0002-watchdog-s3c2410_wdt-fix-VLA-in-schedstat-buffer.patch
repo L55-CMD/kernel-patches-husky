@@ -1,0 +1,19 @@
+From: Luke <lukeserventii@gmail.com>
+Date: Mon, 07 Dec 2026 17:17:06 +0000
+Subject: [PATCH] watchdog: s3c2410_wdt: fix VLA in schedstat print buffer
+
+Newer GKI clang (android14-6.1-2026-09) promotes -Wvla to error (Werror).
+max() is not an integer-constant-expression so the array was a VLA;
+use a ternary of constants, preserving the sizing semantics.
+
+--- a/soc/gs/drivers/watchdog/s3c2410_wdt.c
++++ b/soc/gs/drivers/watchdog/s3c2410_wdt.c
+@@ -720,7 +720,7 @@
+ void s3c2410wdt_print_schedstat(const char *loglvl)
+ {
+ 	int cpu;
+-	char buf[max(NR_CPUS, PRINT_CPUS_LIMIT)];
++	char buf[NR_CPUS > PRINT_CPUS_LIMIT ? NR_CPUS : PRINT_CPUS_LIMIT];
+ 	char *bufp;
+ 	u64 duration;
+ 	struct s3c2410_wdt *wdt = s3c_wdt[LITTLE_CLUSTER];
