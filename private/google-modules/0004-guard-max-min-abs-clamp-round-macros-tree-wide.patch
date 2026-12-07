@@ -1,19 +1,23 @@
 From: Luke <lukeserventii@gmail.com>
-Date: Mon, 07 Dec 2026 18:51:30 +0000
-Subject: [PATCH] google-modules: guard MAX/MIN/ABS/CLAMP/ROUND/AVG macro defines tree-wide
+Date: Mon, 07 Dec 2026 19:45:00 +0000
+Subject: [PATCH] google-modules: guard MAX/MIN/ABS/CLAMP/ROUND/AVG macro defines tree-wide (v3)
 
-2026-09 GKI headers define MAX/MIN; unconditional redefinitions across 15 vendor
-files (mali, tas, goodix, synaptics, bcm43xx dhd, qca, uwb) break the build under
--Werror,-Wmacro-redefined. Wrap every bare define in #ifndef (semantics identical).
-Proper git-format with index lines (supersedes malformed 0004/0005).
+2026-09 GKI headers define MIN/MAX in include/linux/minmax.h; unconditional
+vendor redefinitions break the build under -Werror,-Wmacro-redefined.
+- 13 files: wrap bare defines in #ifndef (kernel header included first in
+  those TUs, so the guard cleanly defers to it).
+- mali_malisw.h (x2): drop the defines entirely, include <linux/minmax.h>
+  instead (those TUs include this header BEFORE kernel headers; a guarded
+  define would win and minmax.h would become the 'redefinition').
+Proper git-format with index lines; supersedes 0004 (malformed) / 0005.
 
 
 ---
  amplifiers/tas256x/algo/src/tas25xx-algo-kbin-intf.c          | 2 ++
  amplifiers/tas25xx/algo/src/tas25xx-algo-kbin-intf.c          | 2 ++
  bms/google_dual_batt_gauge.c                                  | 2 ++
- gpu/borr_mali_kbase/mali_malisw.h                             | 4 ++++
- gpu/mali_kbase/mali_malisw.h                                  | 4 ++++
+ gpu/borr_mali_kbase/mali_malisw.h                             | 2 --
+ gpu/mali_kbase/mali_malisw.h                                  | 3 +--
  touch/goodix/goodix_ts_inspect.c                              | 4 ++++
  touch/goodix/goodix_ts_proc.c                                 | 4 ++++
  touch/synaptics/syna_c10/syna_tcm2_runtime.h                  | 4 ++++
@@ -24,7 +28,7 @@ Proper git-format with index lines (supersedes malformed 0004/0005).
  wlan/bcm4398/wb_regon_coordinator.c                           | 2 ++
  .../umac/dfs/core/src/filtering/dfs_fcc_bin5.c                | 2 ++
  wlan/wcn6740/wlan/qcacld-3.0/core/mac/src/pe/rrm/rrm_api.c    | 2 ++
- 15 files changed, 42 insertions(+)
+ 15 files changed, 35 insertions(+), 4 deletions(-)
 
 diff --git a/amplifiers/tas256x/algo/src/tas25xx-algo-kbin-intf.c b/amplifiers/tas256x/algo/src/tas25xx-algo-kbin-intf.c
 index ce47028..39b8982 100644
@@ -69,54 +73,53 @@ index b8b42ad..0a923d0 100644
  #define DUAL_FG_WORK_PERIOD_MS	10000
  #define DUAL_BATT_TEMP_VOTER	"daul_batt_temp"
 diff --git a/gpu/borr_mali_kbase/mali_malisw.h b/gpu/borr_mali_kbase/mali_malisw.h
-index f34ba80..8088134 100644
+index f34ba80..6d24ba5 100644
 --- a/gpu/borr_mali_kbase/mali_malisw.h
 +++ b/gpu/borr_mali_kbase/mali_malisw.h
-@@ -34,7 +34,9 @@
+@@ -34,7 +34,6 @@
   * As a macro it may evaluate its arguments more than once.
   * Refer to MAX macro for more details
   */
-+#ifndef MIN
- #define MIN(x, y) ((x) < (y) ? (x) : (y))
-+#endif
+-#define MIN(x, y) ((x) < (y) ? (x) : (y))
  
  /**
   * MAX - Return the greater of two values.
-@@ -48,7 +50,9 @@
+@@ -48,7 +47,6 @@
   * to retrieve the min and max of two values, consider using a conditional swap
   * instead.
   */
-+#ifndef MAX
- #define MAX(x, y) ((x) < (y) ? (y) : (x))
-+#endif
+-#define MAX(x, y) ((x) < (y) ? (y) : (x))
  
  /**
   * CSTD_UNUSED - Function-like macro for suppressing unused variable warnings.
 diff --git a/gpu/mali_kbase/mali_malisw.h b/gpu/mali_kbase/mali_malisw.h
-index 73fdab4..01e0616 100644
+index 73fdab4..9a808d2 100644
 --- a/gpu/mali_kbase/mali_malisw.h
 +++ b/gpu/mali_kbase/mali_malisw.h
-@@ -37,7 +37,9 @@
+@@ -27,6 +27,7 @@
+ #define _MALISW_H_
+ 
+ #include <linux/version.h>
++#include <linux/minmax.h>
+ 
+ #if (KERNEL_VERSION(6, 11, 0) > LINUX_VERSION_CODE)
+ /**
+@@ -37,7 +38,6 @@
   * As a macro it may evaluate its arguments more than once.
   * Refer to MAX macro for more details
   */
-+#ifndef MIN
- #define MIN(x, y) ((x) < (y) ? (x) : (y))
-+#endif
+-#define MIN(x, y) ((x) < (y) ? (x) : (y))
  
  /**
   * MAX - Return the greater of two values.
-@@ -51,8 +53,10 @@
+@@ -51,7 +51,6 @@
   * to retrieve the min and max of two values, consider using a conditional swap
   * instead.
   */
-+#ifndef MAX
- #define MAX(x, y) ((x) < (y) ? (y) : (x))
+-#define MAX(x, y) ((x) < (y) ? (y) : (x))
  #endif
-+#endif
  
  /**
-  * CSTD_UNUSED - Function-like macro for suppressing unused variable warnings.
 diff --git a/touch/goodix/goodix_ts_inspect.c b/touch/goodix/goodix_ts_inspect.c
 index bebc557..c4a4d7a 100644
 --- a/touch/goodix/goodix_ts_inspect.c
