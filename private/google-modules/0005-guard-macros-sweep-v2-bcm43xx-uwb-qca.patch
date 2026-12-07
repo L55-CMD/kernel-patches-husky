@@ -1,0 +1,259 @@
+From: Luke <lukeserventii@gmail.com>
+Date: Mon, 07 Dec 2026 18:32:30 +0000
+Subject: [PATCH] google-modules: guard macro defines sweep v2 (bcm43xx dhd, uwb, qca)
+
+Extends 0004: catches TAB-after-define variants (#define<TAB>MIN) missed by the
+first sweep - bcm4383/4389/4390/4398 wb_regon_coordinator, uwb qorvo fwupdater,
+qca dfs/rrm. Same -Werror,-Wmacro-redefined class on the 2026-09 toolchain.
+
+diff --git a/amplifiers/tas256x/algo/src/tas25xx-algo-kbin-intf.c b/amplifiers/tas256x/algo/src/tas25xx-algo-kbin-intf.c
+index ce47028..39b8982 100644
+--- a/amplifiers/tas256x/algo/src/tas25xx-algo-kbin-intf.c
++++ b/amplifiers/tas256x/algo/src/tas25xx-algo-kbin-intf.c
+@@ -38,7 +38,9 @@
+ #define POISON_VAL		0xDEADDEAD
+ #define MAX_STRING		(300)
+ #define QFORMAT19		19
++#ifndef MIN
+ #define MIN(a, b) (((a) < (b)) ? (a) : (b))
++#endif
+ 
+ static struct delayed_work query_tisa_algo_wrk;
+ static atomic_t algo_active = ATOMIC_INIT(0);
+diff --git a/amplifiers/tas25xx/algo/src/tas25xx-algo-kbin-intf.c b/amplifiers/tas25xx/algo/src/tas25xx-algo-kbin-intf.c
+index 5c07877..70889b3 100644
+--- a/amplifiers/tas25xx/algo/src/tas25xx-algo-kbin-intf.c
++++ b/amplifiers/tas25xx/algo/src/tas25xx-algo-kbin-intf.c
+@@ -36,7 +36,9 @@
+ #define POISON_VAL		0xDEADDEAD
+ #define MAX_STRING		(300)
+ #define QFORMAT19		19
++#ifndef MIN
+ #define MIN(a, b) (((a) < (b)) ? (a) : (b))
++#endif
+ 
+ static struct delayed_work query_tisa_algo_wrk;
+ static atomic_t algo_active = ATOMIC_INIT(0);
+diff --git a/bms/google_dual_batt_gauge.c b/bms/google_dual_batt_gauge.c
+index b8b42ad..0a923d0 100644
+--- a/bms/google_dual_batt_gauge.c
++++ b/bms/google_dual_batt_gauge.c
+@@ -28,7 +28,9 @@
+ #include "google_bms.h"
+ #include "google_psy.h"
+ 
++#ifndef MAX
+ #define MAX(x, y)	((x) < (y) ? (y) : (x))
++#endif
+ #define DUAL_FG_DELAY_INIT_MS	500
+ #define DUAL_FG_WORK_PERIOD_MS	10000
+ #define DUAL_BATT_TEMP_VOTER	"daul_batt_temp"
+diff --git a/gpu/borr_mali_kbase/mali_malisw.h b/gpu/borr_mali_kbase/mali_malisw.h
+index f34ba80..8088134 100644
+--- a/gpu/borr_mali_kbase/mali_malisw.h
++++ b/gpu/borr_mali_kbase/mali_malisw.h
+@@ -34,7 +34,9 @@
+  * As a macro it may evaluate its arguments more than once.
+  * Refer to MAX macro for more details
+  */
++#ifndef MIN
+ #define MIN(x, y) ((x) < (y) ? (x) : (y))
++#endif
+ 
+ /**
+  * MAX - Return the greater of two values.
+@@ -48,7 +50,9 @@
+  * to retrieve the min and max of two values, consider using a conditional swap
+  * instead.
+  */
++#ifndef MAX
+ #define MAX(x, y) ((x) < (y) ? (y) : (x))
++#endif
+ 
+ /**
+  * CSTD_UNUSED - Function-like macro for suppressing unused variable warnings.
+diff --git a/gpu/mali_kbase/mali_malisw.h b/gpu/mali_kbase/mali_malisw.h
+index 73fdab4..01e0616 100644
+--- a/gpu/mali_kbase/mali_malisw.h
++++ b/gpu/mali_kbase/mali_malisw.h
+@@ -37,7 +37,9 @@
+  * As a macro it may evaluate its arguments more than once.
+  * Refer to MAX macro for more details
+  */
++#ifndef MIN
+ #define MIN(x, y) ((x) < (y) ? (x) : (y))
++#endif
+ 
+ /**
+  * MAX - Return the greater of two values.
+@@ -51,8 +53,10 @@
+  * to retrieve the min and max of two values, consider using a conditional swap
+  * instead.
+  */
++#ifndef MAX
+ #define MAX(x, y) ((x) < (y) ? (y) : (x))
+ #endif
++#endif
+ 
+ /**
+  * CSTD_UNUSED - Function-like macro for suppressing unused variable warnings.
+diff --git a/touch/goodix/goodix_ts_inspect.c b/touch/goodix/goodix_ts_inspect.c
+index bebc557..c4a4d7a 100644
+--- a/touch/goodix/goodix_ts_inspect.c
++++ b/touch/goodix/goodix_ts_inspect.c
+@@ -119,8 +119,12 @@
+ #define DRV_SEN_SELFCODE_REG_NOT 0x14152
+ #define DIFF_CODE_DATA_REG_NOT 0x14734
+ 
++#ifndef ABS
+ #define ABS(val) ((val < 0) ? -(val) : val)
++#endif
++#ifndef MAX
+ #define MAX(a, b) ((a > b) ? a : b)
++#endif
+ 
+ /* short threshold, drv-drv, drv-sen, sen-sen, drv-gnd, sen-gnd, avdd */
+ static u8 short_circuit_threshold[] = { 10, 200, 200, 200, 200, 200, 30 };
+diff --git a/touch/goodix/goodix_ts_proc.c b/touch/goodix/goodix_ts_proc.c
+index 78a5c58..db2d5f2 100644
+--- a/touch/goodix/goodix_ts_proc.c
++++ b/touch/goodix/goodix_ts_proc.c
+@@ -98,8 +98,12 @@ static uint32_t index;
+ 
+ /* factory test */
+ #define DISCARD_FRAME_NUMS 6
++#ifndef ABS
+ #define ABS(x) (((x) >= 0) ? (x) : -(x))
++#endif
++#ifndef MAX
+ #define MAX(a, b) ((a > b) ? a : b)
++#endif
+ 
+ #define GTP_CAP_TEST 1
+ #define GTP_DELTA_TEST 2
+diff --git a/touch/synaptics/syna_c10/syna_tcm2_runtime.h b/touch/synaptics/syna_c10/syna_tcm2_runtime.h
+index e26a162..743d0f5 100644
+--- a/touch/synaptics/syna_c10/syna_tcm2_runtime.h
++++ b/touch/synaptics/syna_c10/syna_tcm2_runtime.h
+@@ -139,12 +139,16 @@ extern struct device *syna_request_managed_device(void);
+  * @brief: GET_BIT
+  *         Return the value of target bit
+  */
++#ifndef MAX
+ #define MAX(a, b) \
++#endif
+ 	({__typeof__(a) _a = (a); \
+ 	__typeof__(b) _b = (b); \
+ 	_a > _b ? _a : _b; })
+ 
++#ifndef MIN
+ #define MIN(a, b) \
++#endif
+ 	({__typeof__(a) _a = (a); \
+ 	__typeof__(b) _b = (b); \
+ 	_a < _b ? _a : _b; })
+diff --git a/touch/synaptics/syna_gtd/syna_tcm2_runtime.h b/touch/synaptics/syna_gtd/syna_tcm2_runtime.h
+index 74108c9..b27cd91 100644
+--- a/touch/synaptics/syna_gtd/syna_tcm2_runtime.h
++++ b/touch/synaptics/syna_gtd/syna_tcm2_runtime.h
+@@ -120,12 +120,16 @@ extern struct device *syna_request_managed_device(void);
+  * @brief: GET_BIT
+  *         Return the value of target bit
+  */
++#ifndef MAX
+ #define MAX(a, b) \
++#endif
+ 	({__typeof__(a) _a = (a); \
+ 	__typeof__(b) _b = (b); \
+ 	_a > _b ? _a : _b; })
+ 
++#ifndef MIN
+ #define MIN(a, b) \
++#endif
+ 	({__typeof__(a) _a = (a); \
+ 	__typeof__(b) _b = (b); \
+ 	_a < _b ? _a : _b; })
+diff --git a/uwb/qorvo/qm35/qm35s/libfwupdater/src/fwupdater.c b/uwb/qorvo/qm35/qm35s/libfwupdater/src/fwupdater.c
+index 308ea21..49ac094 100644
+--- a/uwb/qorvo/qm35/qm35s/libfwupdater/src/fwupdater.c
++++ b/uwb/qorvo/qm35/qm35s/libfwupdater/src/fwupdater.c
+@@ -29,7 +29,9 @@
+ #define TRANPORT_HEADER_SIZE (sizeof(struct stc) + CKSUM_SIZE)
+ #define EMERGENCY_SPI_FREQ 1000000 /* 1MHz */
+ 
++#ifndef MIN
+ #define MIN(a, b) ((a) < (b) ? (a) : (b))
++#endif
+ 
+ #ifndef __KERNEL__
+ _Static_assert(MAX_CHUNK_SIZE >= CRYPTO_IMAGES_CERT_PKG_SIZE);
+diff --git a/wlan/bcm4383/wb_regon_coordinator.c b/wlan/bcm4383/wb_regon_coordinator.c
+index 5cb6b6d..f6283f8 100644
+--- a/wlan/bcm4383/wb_regon_coordinator.c
++++ b/wlan/bcm4383/wb_regon_coordinator.c
+@@ -131,7 +131,9 @@ struct wbrc_pvt_data {
+ 
+ #define WBRC_CHKCHIP(chipid) ((chipid) != (0x4390))
+ 
++#ifndef MIN
+ #define	MIN(a, b)	(((a) < (b)) ? (a) : (b))
++#endif
+ 
+ #ifdef WBRC_HW_QUIRKS
+ static void
+diff --git a/wlan/bcm4390/wb_regon_coordinator.c b/wlan/bcm4390/wb_regon_coordinator.c
+index d421ebb..ea6d76c 100644
+--- a/wlan/bcm4390/wb_regon_coordinator.c
++++ b/wlan/bcm4390/wb_regon_coordinator.c
+@@ -131,7 +131,9 @@ struct wbrc_pvt_data {
+ 
+ #define WBRC_CHKCHIP(chipid) ((chipid) != (0x4390))
+ 
++#ifndef MIN
+ #define	MIN(a, b)	(((a) < (b)) ? (a) : (b))
++#endif
+ 
+ #ifdef WBRC_HW_QUIRKS
+ static void
+diff --git a/wlan/bcm4398/wb_regon_coordinator.c b/wlan/bcm4398/wb_regon_coordinator.c
+index 75bbc12..c7828d1 100644
+--- a/wlan/bcm4398/wb_regon_coordinator.c
++++ b/wlan/bcm4398/wb_regon_coordinator.c
+@@ -131,7 +131,9 @@ struct wbrc_pvt_data {
+ 
+ #define WBRC_CHKCHIP(chipid) ((chipid) != (0x4390))
+ 
++#ifndef MIN
+ #define	MIN(a, b)	(((a) < (b)) ? (a) : (b))
++#endif
+ 
+ #ifdef WBRC_HW_QUIRKS
+ static void
+diff --git a/wlan/wcn6740/wlan/qca-wifi-host-cmn/umac/dfs/core/src/filtering/dfs_fcc_bin5.c b/wlan/wcn6740/wlan/qca-wifi-host-cmn/umac/dfs/core/src/filtering/dfs_fcc_bin5.c
+index b6d1ffa..0459516 100644
+--- a/wlan/wcn6740/wlan/qca-wifi-host-cmn/umac/dfs/core/src/filtering/dfs_fcc_bin5.c
++++ b/wlan/wcn6740/wlan/qca-wifi-host-cmn/umac/dfs/core/src/filtering/dfs_fcc_bin5.c
+@@ -480,7 +480,9 @@ static int dfs_check_chirping_merlin(struct wlan_dfs *dfs,
+ {
+ #define ABS_DIFF(_x, _y) ((int)_x > (int)_y ? (int)_x - (int)_y : \
+ 		(int)_y - (int)_x)
++#ifndef ABS
+ #define ABS(_x) ((int)_x > 0 ? (int)_x : -(int)_x)
++#endif
+ 	/* This should be between 1 and 3. Default is 1. */
+ #define DELTA_STEP 1
+ 	/* Number of Diffs to compute. valid range is 2-4. */
+diff --git a/wlan/wcn6740/wlan/qcacld-3.0/core/mac/src/pe/rrm/rrm_api.c b/wlan/wcn6740/wlan/qcacld-3.0/core/mac/src/pe/rrm/rrm_api.c
+index 6cdfd89..c1d67b6 100644
+--- a/wlan/wcn6740/wlan/qcacld-3.0/core/mac/src/pe/rrm/rrm_api.c
++++ b/wlan/wcn6740/wlan/qcacld-3.0/core/mac/src/pe/rrm/rrm_api.c
+@@ -539,7 +539,9 @@ void rrm_get_country_code_from_connected_profile(struct mac_context *mac,
+ 	}
+ }
+ 
++#ifndef ABS
+ #define ABS(x)      ((x < 0) ? -x : x)
++#endif
+ /* -------------------------------------------------------------------- */
+ /**
+  * rrm_process_beacon_report_req
