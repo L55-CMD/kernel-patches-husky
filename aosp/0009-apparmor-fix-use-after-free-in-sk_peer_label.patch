@@ -1,7 +1,7 @@
-From 0541fe69d84d955d297514777b4ef323e433766e Mon Sep 17 00:00:00 2001
+From 22f2e11c89a7718085bf9d5a5774122afb1997cb Mon Sep 17 00:00:00 2001
 From: John Johansen <john.johansen@canonical.com>
 Date: Tue, 26 Jun 2018 20:19:19 -0700
-Subject: apparmor: fix use after free in sk_peer_label
+Subject: [PATCH 09/14] apparmor: fix use after free in sk_peer_label
 
 BugLink: http://bugs.launchpad.net/bugs/1778646
 Signed-off-by: John Johansen <john.johansen@canonical.com>
@@ -53,5 +53,5 @@ index a2d67ea86a91..0770f11baed3 100644
  	end_current_label_crit_section(label);
  
 -- 
-2.43.0
+2.54.0.windows.1
 

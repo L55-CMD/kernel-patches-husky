@@ -1,7 +1,8 @@
-From 186858d387d6f842788a6c82134b9cbd63d7e98b Mon Sep 17 00:00:00 2001
+From 4ce2fb4217c2df65d87824546c08ca7dc2603010 Mon Sep 17 00:00:00 2001
 From: TheKit <thekit@disroot.org>
 Date: Fri, 23 Jan 2026 17:20:11 +0200
-Subject: halium.config: make CONFIG_BT and CONFIG_RFKILL built-in
+Subject: [PATCH 05/14] halium.config: make CONFIG_BT and CONFIG_RFKILL
+ built-in
 
 ---
  arch/arm64/configs/halium.config | 4 ++++
@@ -24,5 +25,5 @@ index 426757416ee3..e48a71c9b52b 100644
  # CONFIG_MODULE_SIG_FORCE is not set
  # CONFIG_MODULE_SIG_PROTECT is not set
 -- 
-2.43.0
+2.54.0.windows.1
 

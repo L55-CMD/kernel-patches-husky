@@ -1,7 +1,7 @@
-From df6a108f63568aba8819f061fffc6b65aa16fc65 Mon Sep 17 00:00:00 2001
+From e010e180c9b81184a6939d5f180d1567e575e5c9 Mon Sep 17 00:00:00 2001
 From: Steffen Deusch <steffen@deusch.me>
 Date: Tue, 31 Mar 2026 21:15:52 +0000
-Subject: Enable halium.config as GKI defconfig fragment
+Subject: [PATCH 13/14] Enable halium.config as GKI defconfig fragment
 
 - Add defconfig_fragments reference to kernel_aarch64 and
   kernel_aarch64_16k targets in BUILD.bazel
@@ -18,10 +18,10 @@ Change-Id: I6c067f40220a6540de666e5a732fcc3e0326df77
  3 files changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/BUILD.bazel b/BUILD.bazel
-index d5c90df09987..7c72f873fff2 100644
+index 9240837a9a8e..e0251080586a 100644
 --- a/BUILD.bazel
 +++ b/BUILD.bazel
-@@ -147,6 +147,7 @@ define_common_kernels(target_configs = {
+@@ -149,6 +149,7 @@ define_common_kernels(target_configs = {
          "protected_exports_list": "android/abi_gki_protected_exports_aarch64",
          "protected_modules_list": "android/gki_aarch64_protected_modules",
          "make_goals": _GKI_AARCH64_MAKE_GOALS,
@@ -29,7 +29,7 @@ index d5c90df09987..7c72f873fff2 100644
      },
      "kernel_aarch64_16k": {
          "kmi_symbol_list_strict_mode": True,
-@@ -158,6 +159,7 @@ define_common_kernels(target_configs = {
+@@ -160,6 +161,7 @@ define_common_kernels(target_configs = {
          "protected_exports_list": "android/abi_gki_protected_exports_aarch64",
          "protected_modules_list": "android/gki_aarch64_protected_modules",
          "make_goals": _GKI_AARCH64_MAKE_GOALS,
@@ -58,5 +58,5 @@ index 4b931d9eb333..8ff5f5b529bd 100644
 +# Disabled to allow defconfig_fragments (e.g. halium.config) to extend GKI config
 +#POST_DEFCONFIG_CMDS="check_defconfig"
 -- 
-2.43.0
+2.54.0.windows.1
 

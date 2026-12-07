@@ -1,7 +1,8 @@
-From 43b49d35263d30479a1454ff61ddcfe7d3bd9f8e Mon Sep 17 00:00:00 2001
+From 63337b6e78a3acadd573818ad78e4231af1d09ac Mon Sep 17 00:00:00 2001
 From: John Johansen <john.johansen@canonical.com>
 Date: Sun, 17 Jun 2018 03:56:25 -0700
-Subject: apparmor: patch to provide compatibility with v2.x net rules
+Subject: [PATCH 07/14] apparmor: patch to provide compatibility with v2.x net
+ rules
 
 The networking rules upstreamed in 4.17 have a deliberate abi break
 with the older 2.x network rules.
@@ -22,10 +23,10 @@ Signed-off-by: John Johansen <john.johansen@canonical.com>
  7 files changed, 93 insertions(+), 10 deletions(-)
 
 diff --git a/security/apparmor/apparmorfs.c b/security/apparmor/apparmorfs.c
-index ce7b2f43c319..d555a6661b4f 100644
+index ff84ce10ca67..51e79e192d66 100644
 --- a/security/apparmor/apparmorfs.c
 +++ b/security/apparmor/apparmorfs.c
-@@ -2380,6 +2380,7 @@ static struct aa_sfs_entry aa_sfs_entry_features[] = {
+@@ -2435,6 +2435,7 @@ static struct aa_sfs_entry aa_sfs_entry_features[] = {
  	AA_SFS_DIR("domain",			aa_sfs_entry_domain),
  	AA_SFS_DIR("file",			aa_sfs_entry_file),
  	AA_SFS_DIR("network_v8",		aa_sfs_entry_network),
@@ -77,7 +78,7 @@ index aadb4b29fb66..839d5022838f 100644
  void audit_net_cb(struct audit_buffer *ab, void *va);
  int aa_profile_af_perm(struct aa_profile *profile, struct common_audit_data *sa,
 diff --git a/security/apparmor/include/policy.h b/security/apparmor/include/policy.h
-index 639b5b248e63..668b5b5c84f2 100644
+index 44471bb05762..646582b0dee7 100644
 --- a/security/apparmor/include/policy.h
 +++ b/security/apparmor/include/policy.h
 @@ -112,6 +112,7 @@ struct aa_data {
@@ -97,7 +98,7 @@ index 639b5b248e63..668b5b5c84f2 100644
  	int xattr_count;
  	char **xattrs;
 diff --git a/security/apparmor/net.c b/security/apparmor/net.c
-index 7efe4d17273d..cfd2f2a8c651 100644
+index 0c980e62dbe7..762f004a6086 100644
 --- a/security/apparmor/net.c
 +++ b/security/apparmor/net.c
 @@ -24,6 +24,11 @@ struct aa_sfs_entry aa_sfs_entry_network[] = {
@@ -147,10 +148,10 @@ index 7efe4d17273d..cfd2f2a8c651 100644
  
  	return aa_check_perms(profile, &perms, request, sa, audit_net_cb);
 diff --git a/security/apparmor/policy.c b/security/apparmor/policy.c
-index 4ee5a450d118..dda7bc283422 100644
+index c94e7a6d64b1..485205a6e55e 100644
 --- a/security/apparmor/policy.c
 +++ b/security/apparmor/policy.c
-@@ -223,6 +223,7 @@ void aa_free_profile(struct aa_profile *profile)
+@@ -247,6 +247,7 @@ void aa_free_profile(struct aa_profile *profile)
  	aa_free_file_rules(&profile->file);
  	aa_free_cap_rules(&profile->caps);
  	aa_free_rlimit_rules(&profile->rlimits);
@@ -159,7 +160,7 @@ index 4ee5a450d118..dda7bc283422 100644
  	for (i = 0; i < profile->xattr_count; i++)
  		kfree_sensitive(profile->xattrs[i]);
 diff --git a/security/apparmor/policy_unpack.c b/security/apparmor/policy_unpack.c
-index 17601235ff98..654b135052c2 100644
+index 636fa078f00e..f9ed916dfea8 100644
 --- a/security/apparmor/policy_unpack.c
 +++ b/security/apparmor/policy_unpack.c
 @@ -35,7 +35,7 @@
@@ -171,7 +172,7 @@ index 17601235ff98..654b135052c2 100644
  #define v8	8	/* full network masking */
  
  /* audit callback for unpack fields */
-@@ -283,6 +283,19 @@ static bool unpack_u8(struct aa_ext *e, u8 *data, const char *name)
+@@ -299,6 +299,19 @@ static bool unpack_u8(struct aa_ext *e, u8 *data, const char *name)
  	return false;
  }
  
@@ -191,7 +192,7 @@ index 17601235ff98..654b135052c2 100644
  VISIBLE_IF_KUNIT bool aa_unpack_u32(struct aa_ext *e, u32 *data, const char *name)
  {
  	void *pos = e->pos;
-@@ -654,7 +667,7 @@ static struct aa_profile *unpack_profile(struct aa_ext *e, char **ns_name)
+@@ -670,7 +683,7 @@ static struct aa_profile *unpack_profile(struct aa_ext *e, char **ns_name)
  	struct aa_profile *profile = NULL;
  	const char *tmpname, *tmpns = NULL, *name = NULL;
  	const char *info = "failed to unpack profile";
@@ -200,7 +201,7 @@ index 17601235ff98..654b135052c2 100644
  	struct rhashtable_params params = { 0 };
  	char *key = NULL, *disconnected = NULL;
  	struct aa_data *data;
-@@ -807,6 +820,43 @@ static struct aa_profile *unpack_profile(struct aa_ext *e, char **ns_name)
+@@ -823,6 +836,43 @@ static struct aa_profile *unpack_profile(struct aa_ext *e, char **ns_name)
  		goto fail;
  	}
  
@@ -245,5 +246,5 @@ index 17601235ff98..654b135052c2 100644
  		info = "failed to unpack profile secmark rules";
  		goto fail;
 -- 
-2.43.0
+2.54.0.windows.1
 

@@ -1,7 +1,7 @@
-From 561f7edfd0c4eaa8ca0a376f444df7b137c42d65 Mon Sep 17 00:00:00 2001
+From 6cce97375eebaa8986fe4a6944b27775ec7c82a0 Mon Sep 17 00:00:00 2001
 From: TheKit <thekit@disroot.org>
 Date: Wed, 3 May 2023 22:41:59 +0200
-Subject: halium.config: set CONFIG_SYSVIPC=y
+Subject: [PATCH 02/14] halium.config: set CONFIG_SYSVIPC=y
 
 Change-Id: Ib1e6ae7966fd7c036ecd26efb0c882b5b6248417
 ---
@@ -26,5 +26,5 @@ index 000000000000..5350ba3beafe
 +# bluebinder
 +CONFIG_BT_HCIVHCI=y
 -- 
-2.43.0
+2.54.0.windows.1
 

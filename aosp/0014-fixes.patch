@@ -1,17 +1,18 @@
-From 92942fb397529f9dfad3b4d4816ebacc3575a994 Mon Sep 17 00:00:00 2001
+From 57e59548b64de6af98239bfcb1b18aef02744732 Mon Sep 17 00:00:00 2001
 From: Steffen Deusch <steffen@deusch.me>
 Date: Mon, 6 Apr 2026 13:30:21 +0000
-Subject: fixes
+Subject: [PATCH 14/14] fixes
 
 Change-Id: Idbe86bf1e159ee224e4b478b3ce5576390dd82e0
 ---
  android/abi_gki_aarch64_pixel    |  8 ++++++++
  arch/arm64/configs/halium.config | 17 ++++++++++-------
  drivers/android/binder.c         | 13 ++++++-------
- 3 files changed, 24 insertions(+), 14 deletions(-)
+ security/apparmor/net.c          |  2 +-
+ 4 files changed, 25 insertions(+), 15 deletions(-)
 
 diff --git a/android/abi_gki_aarch64_pixel b/android/abi_gki_aarch64_pixel
-index 4678f40d85ef..54b811af14b0 100644
+index 288bca9d9ece..97e54ea89ae5 100644
 --- a/android/abi_gki_aarch64_pixel
 +++ b/android/abi_gki_aarch64_pixel
 @@ -148,6 +148,7 @@
@@ -22,7 +23,7 @@ index 4678f40d85ef..54b811af14b0 100644
    build_skb
    bus_find_device
    bus_for_each_dev
-@@ -1046,6 +1047,13 @@
+@@ -1047,6 +1048,13 @@
    handle_sysrq
    hashlen_string
    have_governor_per_policy
@@ -72,10 +73,10 @@ index c6905cb34b84..68818c3f3a76 100644
  # Waydroid
  CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder,anbox-binder,anbox-hwbinder,anbox-vndbinder"
 diff --git a/drivers/android/binder.c b/drivers/android/binder.c
-index f5a6aec3f00a..464fa5465fd5 100644
+index 7b56e591d2e3..7632c933711f 100644
 --- a/drivers/android/binder.c
 +++ b/drivers/android/binder.c
-@@ -3519,12 +3519,12 @@ static void binder_transaction(struct binder_proc *proc,
+@@ -3527,12 +3527,12 @@ static void binder_transaction(struct binder_proc *proc,
  		security_cred_getsecid(proc->cred, &secid);
  		ret = security_secid_to_secctx(secid, &secctx, &secctx_sz);
  		if (ret) {
@@ -94,7 +95,7 @@ index f5a6aec3f00a..464fa5465fd5 100644
  		}
  		added_size = ALIGN(secctx_sz, sizeof(u64));
  		extra_buffers_size += added_size;
-@@ -4003,7 +4003,6 @@ static void binder_transaction(struct binder_proc *proc,
+@@ -4012,7 +4012,6 @@ static void binder_transaction(struct binder_proc *proc,
  err_bad_extra_size:
  	if (secctx)
  		security_release_secctx(secctx, secctx_sz);
@@ -102,6 +103,19 @@ index f5a6aec3f00a..464fa5465fd5 100644
  	kfree(tcomplete);
  	binder_stats_deleted(BINDER_STAT_TRANSACTION_COMPLETE);
  err_alloc_tcomplete_failed:
+diff --git a/security/apparmor/net.c b/security/apparmor/net.c
+index 833aee902145..0829e61b93e7 100644
+--- a/security/apparmor/net.c
++++ b/security/apparmor/net.c
+@@ -149,7 +149,7 @@ void audit_net_cb(struct audit_buffer *ab, void *va)
+ 						aad(sa)->net.addrlen);
+ 			else
+ 				audit_unix_sk_addr(ab, "peer_addr",
+-						   sa->u.net->peer_sk);
++						   aad(sa)->net.peer_sk);
+ 		}
+ 	}
+ 	if (aad(sa)->peer) {
 -- 
-2.43.0
+2.54.0.windows.1
 

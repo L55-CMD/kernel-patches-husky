@@ -1,7 +1,7 @@
-From ff2c71c01d8f956af9bdbfca5c9649f1a1b980b7 Mon Sep 17 00:00:00 2001
+From 2fb0ffc558230a96fbbe023d53f3ea9ba9d85825 Mon Sep 17 00:00:00 2001
 From: Jami Kettunen <jami.kettunen@protonmail.com>
 Date: Fri, 13 Feb 2026 15:23:37 +0200
-Subject: apparmor: fix compile after applying our patches
+Subject: [PATCH 11/14] apparmor: fix compile after applying our patches
 
 ---
  security/apparmor/af_unix.c       | 4 ++--
@@ -27,7 +27,7 @@ index 54b3796f63d0..76821155b23a 100644
  }
  
 diff --git a/security/apparmor/net.c b/security/apparmor/net.c
-index 955faa12ddf1..76ecfba09336 100644
+index cdf3da988f24..833aee902145 100644
 --- a/security/apparmor/net.c
 +++ b/security/apparmor/net.c
 @@ -95,7 +95,7 @@ static void audit_unix_addr(struct audit_buffer *ab, const char *str,
@@ -40,10 +40,10 @@ index 955faa12ddf1..76ecfba09336 100644
  	struct unix_sock *u = unix_sk(sk);
  	if (u && u->addr)
 diff --git a/security/apparmor/policy_unpack.c b/security/apparmor/policy_unpack.c
-index d1e72248393e..64eadc69a0fc 100644
+index f3c50773105e..3f0d20bea7bc 100644
 --- a/security/apparmor/policy_unpack.c
 +++ b/security/apparmor/policy_unpack.c
-@@ -285,8 +285,8 @@ static bool unpack_u8(struct aa_ext *e, u8 *data, const char *name)
+@@ -301,8 +301,8 @@ static bool unpack_u8(struct aa_ext *e, u8 *data, const char *name)
  
  static bool unpack_u16(struct aa_ext *e, u16 *data, const char *name)
  {
@@ -54,7 +54,7 @@ index d1e72248393e..64eadc69a0fc 100644
  			return false;
  		if (data)
  			*data = le16_to_cpu(get_unaligned((__le16 *) e->pos));
-@@ -820,7 +820,7 @@ static struct aa_profile *unpack_profile(struct aa_ext *e, char **ns_name)
+@@ -836,7 +836,7 @@ static struct aa_profile *unpack_profile(struct aa_ext *e, char **ns_name)
  		goto fail;
  	}
  
@@ -63,7 +63,7 @@ index d1e72248393e..64eadc69a0fc 100644
  	if (size || VERSION_LT(e->version, v8)) {
  		profile->net_compat = kzalloc(sizeof(struct aa_net_compat), GFP_KERNEL);
  		if (!profile->net_compat) {
-@@ -847,7 +847,7 @@ static struct aa_profile *unpack_profile(struct aa_ext *e, char **ns_name)
+@@ -863,7 +863,7 @@ static struct aa_profile *unpack_profile(struct aa_ext *e, char **ns_name)
  			if (!unpack_u16(e, &profile->net_compat->quiet[i], NULL))
  				goto fail;
  		}
@@ -73,5 +73,5 @@ index d1e72248393e..64eadc69a0fc 100644
  		if (VERSION_LT(e->version, v7)) {
  			/* pre v7 policy always allowed these */
 -- 
-2.43.0
+2.54.0.windows.1
 

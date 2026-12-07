@@ -1,7 +1,7 @@
-From 83f842b4dadcd435b19d7a377054ced64f708a0b Mon Sep 17 00:00:00 2001
+From 7ea7064bce14469644610b6679bc5fac90cd71f8 Mon Sep 17 00:00:00 2001
 From: Jami Kettunen <jami.kettunen@protonmail.com>
 Date: Sat, 8 Jun 2024 01:40:46 +0300
-Subject: halium.config: add waydroid and snap app support
+Subject: [PATCH 06/14] halium.config: add waydroid and snap app support
 
 ---
  arch/arm64/configs/halium.config | 14 ++++++++++++++
@@ -30,5 +30,5 @@ index e48a71c9b52b..414180d76fc5 100644
 +# FIXME: breaks GKI ABI somehow, needed by some snaps like btop & qtcreator
 +#CONFIG_CGROUP_DEVICE=y
 -- 
-2.43.0
+2.54.0.windows.1
 
