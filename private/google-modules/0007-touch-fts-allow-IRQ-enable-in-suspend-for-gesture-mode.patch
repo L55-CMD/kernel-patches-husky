@@ -1,0 +1,36 @@
+From c00e59f26d5b2104258c22166e8e917974a4b190 Mon Sep 17 00:00:00 2001
+From: husky-dt2w <kimi@local>
+Date: Tue, 8 Dec 2026 18:49:15 +0000
+Subject: [PATCH] touch/fts: allow IRQ enable while suspended when gesture mode
+ is active
+
+fts_suspend() clears resume_bit before fts_mode_handler() enters gesture
+mode; enterGestureMode()'s fts_enableInterrupt(true) then trips the
+suspend guard (ERROR 80000306) and the driver falls back to senseOff,
+so no gesture (incl. double-tap) can ever wake the device. Permit the
+IRQ enable during suspend when gesture_enabled is set - the caller
+immediately makes the IRQ a wake source via enable_irq_wake.
+---
+ touch/fts/ftm5/fts_lib/ftsCore.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/touch/fts/ftm5/fts_lib/ftsCore.c b/touch/fts/ftm5/fts_lib/ftsCore.c
+index f3dd8b4..a4e7e0e 100644
+--- a/touch/fts/ftm5/fts_lib/ftsCore.c
++++ b/touch/fts/ftm5/fts_lib/ftsCore.c
+@@ -898,7 +898,11 @@ int fts_enableInterrupt(struct fts_ts_info *info, bool enable)
+ 		return OK;
+ 	}
+ 
+-	if (enable && !info->resume_bit) {
++	if (enable && !info->resume_bit
++	#ifdef GESTURE_MODE
++	    && !info->gesture_enabled
++	#endif
++	    ) {
+ 		dev_err(info->dev, "Error: Interrupt can't enable in suspend mode.\n");
+ 		return ERROR_OP_NOT_ALLOW;
+ 	}
+-- 
+2.54.0.windows.1
+
