@@ -1,0 +1,35 @@
+From f8d4bbe305efa79c3011338c305b34cfa7136ede Mon Sep 17 00:00:00 2001
+From: husky-touch <kimi@local>
+Date: Tue, 8 Dec 2026 17:16:04 +0000
+Subject: [PATCH] touch/fts: enable CHARGER_MODE (charger noise filtering) +
+ GRIP_MODE (edge grip rejection)
+
+---
+ touch/fts/ftm5/fts.h | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/touch/fts/ftm5/fts.h b/touch/fts/ftm5/fts.h
+index a893748..7cd6f6e 100644
+--- a/touch/fts/ftm5/fts.h
++++ b/touch/fts/ftm5/fts.h
+@@ -150,7 +150,7 @@
+ #endif
+ 
+ 
+-#undef CHARGER_MODE	/* /< enable the support to charger mode feature
++#define CHARGER_MODE	/* /< enable the support to charger mode feature
+ 			 * (comment to disable) */
+ 
+ #define GLOVE_MODE	/* /< enable the support to glove mode feature (comment
+@@ -162,7 +162,7 @@
+ #undef STYLUS_MODE	/* /< enable the support to stylus mode feature (comment
+ 			 * to disable) */
+ 
+-#undef GRIP_MODE	/* /< enable the support to grip mode feature (comment
++#define GRIP_MODE	/* /< enable the support to grip mode feature (comment
+ 			 * to disable) */
+ 
+ 
+-- 
+2.54.0.windows.1
+
