@@ -1,0 +1,25 @@
+From bbc73c10e6c3b8090d04695172d93f2e227a0aa9 Mon Sep 17 00:00:00 2001
+From: husky-dt2w <kimi@local>
+Date: Tue, 8 Dec 2026 16:15:33 +0000
+Subject: [PATCH] touch/fts: enable GESTURE_MODE for double-tap-to-wake
+
+---
+ touch/fts/ftm5/fts.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/touch/fts/ftm5/fts.h b/touch/fts/ftm5/fts.h
+index 74887ca..a893748 100644
+--- a/touch/fts/ftm5/fts.h
++++ b/touch/fts/ftm5/fts.h
+@@ -141,7 +141,7 @@
+ /* Enable the support of keys */
+ /* #define PHONE_KEY */
+ 
+-#undef GESTURE_MODE	/* /< enable the support of the gestures */
++#define GESTURE_MODE	/* /< enable the support of the gestures (husky: DT2W) */
+ #ifdef GESTURE_MODE
+ 	#define USE_GESTURE_MASK	/* /< the gestures to select are
+ 					 * referred using
+-- 
+2.54.0.windows.1
+
