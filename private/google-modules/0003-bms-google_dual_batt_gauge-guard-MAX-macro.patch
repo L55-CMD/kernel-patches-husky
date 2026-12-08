@@ -1,0 +1,19 @@
+From: Luke <lukeserventii@gmail.com>
+Date: Mon, 07 Dec 2026 17:53:32 +0000
+Subject: [PATCH] bms: google_dual_batt_gauge: guard MAX macro definition
+
+2026-09 GKI headers define MAX; the unconditional redefinition breaks the
+build under -Werror,-Wmacro-redefined. Semantics are identical; guard it.
+
+--- a/bms/google_dual_batt_gauge.c
++++ b/bms/google_dual_batt_gauge.c
+@@ -28,7 +28,9 @@
+ #include "google_bms.h"
+ #include "google_psy.h"
+ 
++#ifndef MAX
+ #define MAX(x, y)	((x) < (y) ? (y) : (x))
++#endif
+ #define DUAL_FG_DELAY_INIT_MS	500
+ #define DUAL_FG_WORK_PERIOD_MS	10000
+ #define DUAL_BATT_TEMP_VOTER	"daul_batt_temp"
